@@ -1,7 +1,9 @@
-from flask import Flask, request
+from flask import Flask, request, jsonify
+from flask_cors import CORS
 import google.generativeai as genai
 import os
 
+# 👇 Tu clave nueva de Gemini
 GEMINI_API_KEY = "AQ.Ab8RN6It7m8Wv5LQeDfJ4-ZST2E89rsEdBwhDhV2rJ08KtFL8Q"
 
 ENTRENAMIENTO = """
@@ -72,16 +74,28 @@ genai.configure(api_key=GEMINI_API_KEY)
 modelo = genai.GenerativeModel("gemini-1.5-flash", system_instruction=ENTRENAMIENTO)
 
 app = Flask(__name__)
+CORS(app) # Permite que tu página web se conecte
 
+# 📲 RUTA PARA WHATSAPP / TWILIO (NO CAMBIA NADA)
 @app.route("/", methods=["POST"])
-def responder():
+def responder_whatsapp():
     mensaje = request.form.get("Body", "").strip()
     if not mensaje:
         return "<Response><Message>No recibí tu mensaje</Message></Response>"
     respuesta = modelo.generate_content(mensaje).text
     return f"<Response><Message>{respuesta}</Message></Response>"
 
+# 🌐 RUTA NUEVA PARA TU PÁGINA WEB
+@app.route("/api/chat", methods=["POST"])
+def responder_web():
+    datos = request.get_json() or {}
+    mensaje = datos.get("message", "").strip()
+    if not mensaje:
+        return jsonify({"response": "Escribe tu consulta por favor"}), 400
+    respuesta = modelo.generate_content(mensaje).text
+    return jsonify({"response": respuesta})
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
-  
+    
