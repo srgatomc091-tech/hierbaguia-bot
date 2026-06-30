@@ -2,7 +2,7 @@ from flask import Flask, request
 import google.generativeai as genai
 import os
 
-GEMINI_API_KEY = "AQ.Ab8RN6LPLm_wbVHTBsQzXPh-eUF6hctbqy9KP8oKWjjISjEyfg"
+GEMINI_API_KEY = "AQ.Ab8RN6It7m8Wv5LQeDfJ4-ZST2E89rsEdBwhDhV2rJ08KtFL8Q"
 
 ENTRENAMIENTO = """
 Eres Hierbaguía, asistente especializado en remedios herbales para malestares leves.
